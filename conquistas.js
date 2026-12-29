@@ -1,0 +1,96 @@
+/*
+  CONQUISTAS E FINAIS
+  --------------------
+  Assim como os eventos, tudo aqui é dado. Para criar uma conquista nova,
+  adicione um objeto em CONQUISTAS. A função "ok" recebe o estado da vida
+  e retorna true quando a conquista deve ser desbloqueada.
+*/
+
+const CONQUISTAS = [
+  { id: 'diploma', icone: '🎓', nome: 'Diploma na mão', desc: 'Concluir a faculdade.', ok: s => s.trilha === 'faculdade' && s.vistos.includes('marco-22-faculdade') },
+  { id: 'negocio', icone: '🚀', nome: 'Negócio que decolou', desc: 'Ter uma empresa com salário acima de R$ 50 mil por ano.', ok: s => s.trilha === 'empreender' && s.salario >= 50000 },
+  { id: 'familia', icone: '👨‍👩‍👧', nome: 'Família formada', desc: 'Casar e ter um filho.', ok: s => s.casado && s.filhos > 0 },
+  { id: 'vovo', icone: '👵', nome: 'Vovô ou vovó', desc: 'Chegar aos 65 anos com filhos e ouvir histórias de netos.', ok: s => s.filhos > 0 && s.vistos.includes('netos') },
+  { id: 'aposentado', icone: '🏖️', nome: 'Descanso merecido', desc: 'Se aposentar.', ok: s => s.profissao === 'Aposentado' },
+  { id: 'casa', icone: '🏠', nome: 'Casa própria', desc: 'Comprar o seu apartamento.', ok: s => s.casaPropria === true || (s.imoveis || []).length > 0 },
+  { id: 'medico', icone: '🩺', nome: 'Doutor ou doutora', desc: 'Se formar em Medicina.', ok: s => s.curso === 'Medicina' && s.vistos.includes('marco-22-faculdade') },
+  { id: 'nota-dez', icone: '💯', nome: 'Aluno nota 10', desc: 'Chegar a 95 de notas.', ok: s => s.notas >= 95 && estudando(s) },
+  { id: 'rato-academia', icone: '🏋️', nome: 'Rato de academia', desc: 'Treinar na academia em 10 anos diferentes.', ok: s => (s.treinos || 0) >= 10 },
+  { id: 'peladeiro', icone: '⚽', nome: 'Peladeiro de fim de semana', desc: 'Jogar bola em 10 anos diferentes.', ok: s => (s.bola || 0) >= 10 },
+  { id: 'craque', icone: '🏆', nome: 'Craque', desc: 'Passar na peneira e virar jogador profissional.', ok: s => s.jogouProfissional === true },
+  { id: 'famoso', icone: '🌟', nome: 'Famoso', desc: 'Chegar a 50 de fama.', ok: s => s.fama >= 50 },
+  { id: 'celebridade', icone: '🎬', nome: 'Celebridade', desc: 'Chegar a 90 de fama.', ok: s => s.fama >= 90 },
+  { id: 'faixa-preta', icone: '🥋', nome: 'Faixa preta', desc: 'Treinar artes marciais em 8 anos diferentes.', ok: s => (s.marciais || 0) >= 8 },
+  { id: 'zen', icone: '🧘', nome: 'Mente zen', desc: 'Meditar em 10 anos diferentes.', ok: s => (s.meditacoes || 0) >= 10 },
+  { id: 'popular', icone: '🎉', nome: 'Popular', desc: 'Ter 5 amigos ao mesmo tempo.', ok: s => s.pessoas.filter(p => p.tipo === 'amigo').length >= 5 },
+  { id: 'influenciador', icone: '📱', nome: 'Influenciador', desc: 'Chegar a 100 mil seguidores.', ok: s => (s.seguidores || 0) >= 100000 },
+  { id: 'investidor', icone: '📈', nome: 'Investidor', desc: 'Ter R$ 50 mil investidos.', ok: s => totalInvestido(s) >= 50000 },
+  { id: 'consumista', icone: '🛍️', nome: 'Consumista', desc: 'Ter 5 bens ao mesmo tempo, entre videogame, bicicleta, celular, computador e veículos.', ok: s => (s.bens || []).length + (s.celular ? 1 : 0) + (s.computador ? 1 : 0) + (s.veiculos || []).length >= 5 },
+  { id: 'proprietario', icone: '🏘️', nome: 'Proprietário', desc: 'Ter 3 imóveis ao mesmo tempo.', ok: s => (s.imoveis || []).length >= 3 },
+  { id: 'senhorio', icone: '🔑', nome: 'Senhorio', desc: 'Alugar um imóvel seu para terceiros.', ok: s => (s.imoveis || []).some(i => i.uso === 'alugado') },
+  { id: 'quitado', icone: '🏦', nome: 'Financiamento quitado', desc: 'Terminar de pagar um financiamento.', ok: s => s.quitou === true },
+  { id: 'ecossistema', icone: '🍎', nome: 'Ecossistema Apple', desc: 'Ter um iPhone e um Mac ao mesmo tempo.', ok: s => { const c = itemAparelho(s, 'celular'); const p = itemAparelho(s, 'computador'); return !!c && !!p && c.marca === 'Apple' && p.marca === 'Apple'; } },
+  { id: 'setup-gamer', icone: '🎮', nome: 'Setup gamer', desc: 'Ter um computador gamer.', ok: s => { const p = itemAparelho(s, 'computador'); return !!p && p.gamer === true; } },
+  { id: 'na-estrada', icone: '🚗', nome: 'Na estrada', desc: 'Ter o seu primeiro carro ou moto.', ok: s => (s.veiculos || []).length > 0 },
+  { id: 'garagem-cheia', icone: '🅿️', nome: 'Garagem cheia', desc: 'Ter 2 veículos ao mesmo tempo.', ok: s => (s.veiculos || []).length >= 2 },
+  { id: 'veiculo-quitado', icone: '🏁', nome: 'Veículo quitado', desc: 'Terminar de pagar o financiamento de um veículo.', ok: s => s.quitouVeiculo === true },
+  { id: 'amigo-de-quatro-patas', icone: '🐶', nome: 'Amigo de quatro patas', desc: 'Ter um pet.', ok: s => (s.pets || []).length > 0 },
+  { id: 'zoologico', icone: '🦜', nome: 'Zoológico em casa', desc: 'Ter 3 pets ao mesmo tempo.', ok: s => (s.pets || []).length >= 3 },
+  { id: 'primeira-promocao', icone: '🪜', nome: 'Primeira promoção', desc: 'Subir de cargo na carreira.', ok: s => !!s.carreira && s.carreira.nivel >= 1 },
+  { id: 'topo-da-carreira', icone: '🏅', nome: 'No topo da carreira', desc: 'Chegar ao cargo mais alto de uma carreira.', ok: s => !!s.carreira && s.carreira.nivel === CARREIRAS[s.carreira.id].niveis.length - 1 },
+  { id: 'dev', icone: '💻', nome: 'Programador', desc: 'Trabalhar na carreira de Tecnologia.', ok: s => !!s.carreira && s.carreira.id === 'ti' && !s.carreira.desempregado },
+  { id: 'fora-da-lei', icone: '🕵️', nome: 'Fora da lei', desc: 'Ter antecedentes criminais.', ok: s => (s.antecedentes || 0) >= 1 },
+  { id: 'cadeia', icone: '⛓️', nome: 'Cadeia', desc: 'Ser preso.', ok: s => s.jaFoiPreso === true },
+  { id: 'recomeco', icone: '🌅', nome: 'Recomeço', desc: 'Voltar a trabalhar depois de cumprir pena.', ok: s => s.jaFoiPreso === true && !(s.preso > 0) && s.salario > 0 },
+  { id: 'sorte-grande', icone: '🍀', nome: 'Sorte grande', desc: 'Ganhar o jackpot ou a loteria.', ok: s => s.sorteGrande === true },
+  { id: 'ganhou-da-casa', icone: '💸', nome: 'Ganhou da casa', desc: 'Ter R$ 50 mil de lucro no cassino.', ok: s => (s.cassinoLiquido || 0) >= 50000 },
+  { id: 'virou-a-pagina', icone: '🙏', nome: 'Virou a página', desc: 'Procurar ajuda para o vício em apostas.', ok: s => s.procurouAjuda === true },
+  { id: 'viajante', icone: '✈️', nome: 'Viajante', desc: 'Conhecer 5 destinos diferentes.', ok: s => (s.destinos || []).length >= 5 },
+  { id: 'passaporte-carimbado', icone: '🛂', nome: 'Passaporte carimbado', desc: 'Conhecer 15 destinos diferentes.', ok: s => (s.destinos || []).length >= 15 },
+  { id: 'cidadao-do-mundo', icone: '🌍', nome: 'Cidadão do mundo', desc: 'Viajar por 4 continentes.', ok: s => continentesVisitados(s).length >= 4 },
+  { id: 'volta-ao-mundo', icone: '🧭', nome: 'Volta ao mundo', desc: 'Viajar pelos 6 continentes.', ok: s => continentesVisitados(s).length >= 6 },
+  { id: 'coracao-solidario', icone: '💛', nome: 'Coração solidário', desc: 'Fazer trabalho voluntário na comunidade 10 vezes.', ok: s => (s.voluntariados || 0) >= 10 },
+  { id: 'peregrino', icone: '🥾', nome: 'Peregrino', desc: 'Fazer uma peregrinação ou retiro.', ok: s => s.peregrinou === true },
+  { id: 'conviccao-firme', icone: '💫', nome: 'Convicção firme', desc: 'Chegar a 90 de engajamento na sua comunidade.', ok: s => (s.fe || 0) >= 90 },
+  { id: 'vereador', icone: '🗳️', nome: 'Vereador', desc: 'Ser eleito para o primeiro cargo político.', ok: s => !!s.politica && s.politica.cargo >= 0 },
+  { id: 'prefeito', icone: '🏙️', nome: 'Prefeito', desc: 'Ser eleito prefeito.', ok: s => !!s.politica && s.politica.cargo >= 1 },
+  { id: 'no-congresso', icone: '🏛️', nome: 'No Congresso', desc: 'Ser eleito deputado federal.', ok: s => !!s.politica && s.politica.cargo >= 2 },
+  { id: 'presidente', icone: '🎖️', nome: 'Presidente', desc: 'Ser eleito presidente.', ok: s => !!s.politica && s.politica.cargo >= 4 },
+  { id: 'herdeiro', icone: '🧬', nome: 'Herdeiro', desc: 'Continuar a história da família como herdeiro.', ok: s => (s.geracao || 1) >= 2 },
+  { id: 'dinastia', icone: '🏰', nome: 'Dinastia', desc: 'Chegar à terceira geração da família.', ok: s => (s.geracao || 1) >= 3 },
+  { id: 'desafio-cumprido', icone: '🎯', nome: 'Desafio cumprido', desc: 'Cumprir um desafio escolhido ao criar o personagem.', ok: s => !!s.desafio && s.desafio.status === 'cumprido' },
+  { id: 'desafio-dificil', icone: '🔥', nome: 'Desafio difícil', desc: 'Cumprir um desafio de nível difícil.', ok: s => !!s.desafio && s.desafio.status === 'cumprido' && (desafioPorId(s.desafio.id) || {}).nivel === 'Difícil' },
+  { id: 'efeito-borboleta', icone: '🦋', nome: 'Efeito borboleta', desc: 'Viver 3 consequências de escolhas antigas.', ok: s => (s.consequencias || 0) >= 3 },
+  { id: 'sobrevivente-doenca', icone: '🎗️', nome: 'Sobrevivente', desc: 'Vencer uma doença grave.', ok: s => (s.curasGraves || 0) >= 1 },
+  { id: 'prevenido', icone: '📋', nome: 'Sempre em dia', desc: 'Fazer 10 check-ups ao longo da vida.', ok: s => (s.checkups || 0) >= 10 },
+  { id: 'olimpico', icone: '🥇', nome: 'Medalhista', desc: 'Ganhar uma olimpíada de matemática.', ok: s => s.olimpiada === true },
+  { id: 'escritor-jovem', icone: '✍️', nome: 'Escritor precoce', desc: 'Ganhar um concurso de redação.', ok: s => s.redacao === true },
+  { id: 'pesquisador', icone: '🔬', nome: 'Pesquisador', desc: 'Fazer iniciação científica na faculdade.', ok: s => s.iniciacao === true },
+  { id: 'intercambista', icone: '🌏', nome: 'Intercambista', desc: 'Fazer um intercâmbio na faculdade.', ok: s => s.intercambioUniversitario === true },
+  { id: 'pos-graduado', icone: '📜', nome: 'Especialista', desc: 'Concluir uma pós-graduação.', ok: s => s.posGraduacao === true },
+  { id: 'reserva', icone: '💰', nome: 'Reserva de emergência', desc: 'Juntar R$ 100 mil.', ok: s => patrimonio(s) >= 100000 },
+  { id: 'milionario', icone: '💎', nome: 'Milionário', desc: 'Juntar R$ 1 milhão.', ok: s => patrimonio(s) >= 1000000 },
+  { id: 'genio', icone: '🧠', nome: 'Mente brilhante', desc: 'Chegar a 95 de inteligência.', ok: s => s.inteligencia >= 95 },
+  { id: 'feliz', icone: '😄', nome: 'Alegria contagiante', desc: 'Chegar a 95 de felicidade.', ok: s => s.felicidade >= 95 },
+  { id: 'galã', icone: '📸', nome: 'Beleza de capa de revista', desc: 'Chegar a 95 de aparência.', ok: s => s.aparencia >= 95 },
+  { id: 'longevo', icone: '🌳', nome: 'Longevidade com saúde', desc: 'Passar dos 80 anos com saúde acima de 50.', ok: s => s.idade >= 80 && s.saude >= 50 },
+  { id: 'centenario', icone: '🎂', nome: 'Centenário', desc: 'Chegar aos 100 anos.', ok: s => s.idade >= 100 },
+  { id: 'precoce', icone: '🕊️', nome: 'Partida precoce', desc: 'Morrer antes dos 30 anos.', ok: s => !s.vivo && s.idade < 30 },
+];
+
+/*
+  FINAIS
+  -------
+  O primeiro final cuja condição for verdadeira é o que aparece na tela de fim.
+  A ordem importa: coloque os mais raros primeiro.
+*/
+const FINAIS = [
+  { titulo: 'Lenda centenária', icone: '👑', desc: 'Cem anos de história para contar.', ok: s => s.idade >= 100 },
+  { titulo: 'Magnata', icone: '🤑', desc: 'Sua vida virou case de sucesso financeiro.', ok: s => patrimonio(s) >= 3000000 },
+  { titulo: 'Vida curta, vida intensa', icone: '⚡', desc: 'Partiu cedo, mas deixou saudade.', ok: s => s.idade < 30 },
+  { titulo: 'Chefe de família', icone: '👨‍👩‍👧‍👦', desc: 'Construiu uma família que seguiu adiante.', ok: s => s.filhos > 0 },
+  { titulo: 'Mente brilhante', icone: '💡', desc: 'Foi lembrado pela inteligência e pelas boas ideias.', ok: s => s.inteligencia >= 90 },
+  { titulo: 'Alma feliz', icone: '☀️', desc: 'Terminou a vida em paz e com o coração cheio.', ok: s => s.idade >= 60 && s.felicidade >= 90 },
+  { titulo: 'Sobrevivente', icone: '🧗', desc: 'Passou por muita coisa e chegou ao fim de pé.', ok: s => s.dinheiro < 0 },
+  { titulo: 'Vida simples', icone: '🌿', desc: 'Sem grandes holofotes, mas uma vida inteira.', ok: () => true },
+];

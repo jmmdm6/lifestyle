@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3ecdc">
+  <title>Lifestyle: viva uma vida inteira, um ano por vez</title>
+  <meta name="description" content="Simulador de vida em português feito com HTML, CSS e JavaScript puro.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
+  <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Lifestyle">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Aplica o tema antes de desenhar a tela, para não piscar
+    try {
+      var t = localStorage.getItem('lifestyle:tema');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'noite' : 'papel';
+      document.documentElement.dataset.tema = t;
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <main class="app">
+
+    <!-- Aviso de erro: aparece se algo falhar, para facilitar achar o problema -->
+    <div id="erro-jogo" class="erro-jogo" role="alert" hidden></div>
+
+    <!-- Login: contas ficam neste navegador -->
+    <section id="tela-login" class="tela criar" hidden>
+      <button id="btn-tema-login" type="button" class="link tema-criar">🎨 Tema</button>
+      <h1>Lifestyle</h1>
+      <p class="lead">Entre na sua conta para continuar a sua vida de onde parou.</p>
+
+      <form id="form-login" novalidate>
+        <div class="chips" role="group" aria-label="Entrar ou criar conta">
+          <button id="login-aba-entrar" type="button" class="chip" aria-pressed="true">Entrar</button>
+          <button id="login-aba-criar" type="button" class="chip" aria-pressed="false">Criar conta</button>
+        </div>
+
+        <label for="login-usuario">Usuário</label>
+        <input id="login-usuario" type="text" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex.: joao_marcelo">
+
+        <label for="login-senha">Senha</label>
+        <input id="login-senha" type="password" maxlength="64" autocomplete="current-password">
+
+        <div id="login-confirma-bloco" hidden>
+          <label for="login-senha2">Repita a senha</label>
+          <input id="login-senha2" type="password" maxlength="64" autocomplete="new-password">
+        </div>
+
+        <label class="login-mostrar"><input id="login-mostrar" type="checkbox"> Mostrar senha</label>
+
+        <p id="login-erro" class="login-erro" role="alert" hidden></p>
+
+        <button id="login-enviar" type="submit" class="botao-principal">Entrar</button>
+        <button id="login-convidado" type="button" class="link">Jogar como convidado</button>
+        <p class="info">As contas ficam salvas só neste navegador. Cada conta tem as suas próprias vidas e conquistas. Como convidado, você usa os saves de antes.</p>
+      </form>
+    </section>
+
+    <!-- Criar personagem -->
+    <section id="tela-criar" class="tela criar" hidden>
+      <button id="btn-tema-criar" type="button" class="link tema-criar">🎨 Tema</button>
+      <h1>Lifestyle</h1>
+      <p class="lead">Cada clique é um ano. Suas escolhas decidem como a história termina.</p>
+
+      <form id="form-criar">
+        <div id="previa" class="avatar avatar-grande" aria-hidden="true"></div>
+
+        <label for="campo-nome">Nome do personagem</label>
+        <div class="linha-nome">
+          <input id="campo-nome" type="text" maxlength="30" placeholder="Digite ou sorteie" autocomplete="off">
+          <button id="btn-sortear" type="button" class="chip">Sortear</button>
+        </div>
+
+        <div id="pickers"></div>
+
+        <label for="campo-cidade">Onde você nasce?</label>
+        <select id="campo-cidade">
+          <option>Santos, SP</option>
+          <option>São Paulo, SP</option>
+          <option>Rio de Janeiro, RJ</option>
+          <option>Belo Horizonte, MG</option>
+          <option>Porto Alegre, RS</option>
+          <option>Recife, PE</option>
+          <option>Salvador, BA</option>
+          <option>Manaus, AM</option>
+          <option>Aracaju, SE</option>
+        </select>
+
+        <label for="campo-desafio">Desafio (opcional)</label>
+        <select id="campo-desafio"></select>
+        <p id="desc-desafio" class="info"></p>
+
+        <button type="submit" class="botao-principal">Nascer</button>
+        <button id="btn-conquistas-criar" type="button" class="link">Ver conquistas</button>
+        <button id="btn-vidas-criar" type="button" class="link">Vidas anteriores</button>
+      </form>
+    </section>
+
+    <!-- Jogo -->
+    <section id="tela-jogo" class="tela jogo" hidden>
+      <header class="topo">
+        <div class="quem">
+          <div id="avatar" class="avatar avatar-topo" aria-hidden="true"></div>
+          <div class="quem-texto">
+            <strong id="nome"></strong>
+            <span id="profissao"></span>
+          </div>
+        </div>
+        <div class="grana">
+          <span id="dinheiro"></span>
+          <button id="btn-conquistas" type="button" class="link">Conquistas</button>
+          <button id="btn-nova" type="button" class="link">Nova vida</button>
+        </div>
+      </header>
+
+      <ol id="feed" class="feed" aria-live="polite"></ol>
+
+      <footer class="painel">
+        <div class="stats">
+          <div class="stat stat-saude"><span>Saúde</span><div class="trilho"><i id="barra-saude"></i></div><b id="valor-saude"></b></div>
+          <div class="stat stat-felicidade"><span>Felicidade</span><div class="trilho"><i id="barra-felicidade"></i></div><b id="valor-felicidade"></b></div>
+          <div class="stat stat-inteligencia"><span>Inteligência</span><div class="trilho"><i id="barra-inteligencia"></i></div><b id="valor-inteligencia"></b></div>
+          <div class="stat stat-aparencia"><span>Aparência</span><div class="trilho"><i id="barra-aparencia"></i></div><b id="valor-aparencia"></b></div>
+          <div id="linha-notas" class="stat stat-notas" hidden><span>Notas</span><div class="trilho"><i id="barra-notas"></i></div><b id="valor-notas"></b></div>
+          <div id="linha-fama" class="stat stat-fama" hidden><span>Fama</span><div class="trilho"><i id="barra-fama"></i></div><b id="valor-fama"></b></div>
+        </div>
+        <div class="acoes">
+          <button id="btn-menu" type="button" class="atividades">Menu</button>
+          <button id="btn-envelhecer" type="button" class="envelhecer">
+            <span class="idade-grande" id="idade">0</span>
+            <span class="rotulo">Envelhecer um ano</span>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Escolhas e menus -->
+    <div id="modal" class="modal" hidden>
+      <div class="folha" role="dialog" aria-modal="true" aria-labelledby="modal-texto">
+        <div class="folha-barra">
+          <button id="btn-x" type="button" class="fechar-x" aria-label="Fechar" hidden>✕</button>
+          <p id="modal-texto"></p>
+        </div>
+        <div id="modal-opcoes" class="opcoes"></div>
+      </div>
+    </div>
+
+    <!-- Fim da vida -->
+    <section id="tela-fim" class="fim" hidden>
+      <div class="cartao-fim">
+        <div id="fim-foto" class="avatar avatar-grande" aria-hidden="true"></div>
+        <h2 id="fim-titulo"></h2>
+        <p class="fim-idade" id="fim-idade"></p>
+        <p id="fim-causa"></p>
+        <p class="final" id="fim-final"></p>
+        <p class="final-desc" id="fim-final-desc"></p>
+        <p class="epitafio" id="fim-epitafio"></p>
+        <dl>
+          <div><dt>Profissão</dt><dd id="fim-profissao"></dd></div>
+          <div><dt>Patrimônio</dt><dd id="fim-dinheiro"></dd></div>
+          <div><dt>Nota da vida</dt><dd id="fim-nota"></dd></div>
+        </dl>
+        <p id="fim-desafio" class="fim-desafio" hidden></p>
+        <div id="fim-grafico" class="fim-grafico"></div>
+        <div id="fim-conq" class="fim-conq">
+          <h3>Conquistas desta vida</h3>
+          <ul id="fim-conquistas"></ul>
+        </div>
+        <div id="fim-herdeiros" class="fim-herdeiros" hidden>
+          <h3>Continuar a história</h3>
+          <div id="fim-herdeiros-lista" class="opcoes"></div>
+        </div>
+        <div class="fim-botoes">
+          <button id="btn-fim-voltar" type="button" class="opcao">Voltar no tempo</button>
+          <button id="btn-fim-nova" type="button" class="botao-principal">Nova vida</button>
+          <button id="btn-fim-ver" type="button" class="link">Rever esta vida</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lista de conquistas -->
+    <section id="tela-conquistas" class="fim" hidden>
+      <div class="cartao-fim">
+        <h2>Conquistas</h2>
+        <p class="fim-idade" id="contagem-conquistas"></p>
+        <ul id="lista-conquistas" class="lista-conquistas"></ul>
+        <button id="btn-conq-fechar" type="button" class="botao-principal">Fechar</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Mostra na tela qualquer erro de JavaScript ou arquivo que não carregou
+    window.addEventListener('error', function (e) {
+      var caixa = document.getElementById('erro-jogo');
+      if (!caixa) return;
+      var alvo = e.target;
+      if (alvo && alvo !== window && alvo.tagName) {
+        if (alvo.tagName !== 'SCRIPT') return; // fonte ou estilo que não carregou não impede o jogo
+        caixa.textContent = 'Não foi possível carregar o arquivo ' + alvo.src.split('/').pop() + '. Confira se todos os arquivos do jogo estão na mesma pasta.';
+      } else {
+        caixa.textContent = 'Algo deu errado: ' + e.message + ' (' + String(e.filename || '').split('/').pop() + ':' + e.lineno + ')';
+      }
+      caixa.hidden = false;
+    }, true);
+  </script>
+  <script src="nomes.js"></script>
+  <script src="aparencia.js"></script>
+  <script src="relacionamentos.js"></script>
+  <script src="pets.js"></script>
+  <script src="financas.js"></script>
+  <script src="aparelhos.js"></script>
+  <script src="imoveis.js"></script>
+  <script src="veiculos.js"></script>
+  <script src="carreira.js"></script>
+  <script src="crimes.js"></script>
+  <script src="cassino.js"></script>
+  <script src="viagens.js"></script>
+  <script src="religiao.js"></script>
+  <script src="politica.js"></script>
+  <script src="heranca.js"></script>
+  <script src="graficos.js"></script>
+  <script src="desafios.js"></script>
+  <script src="temas.js"></script>
+  <script src="events.js"></script>
+  <script src="eventos_extras.js"></script>
+  <script src="conquistas.js"></script>
+  <script src="atividades.js"></script>
+  <script src="escola.js"></script>
+  <script src="saude.js"></script>
+  <script src="dinheiro.js"></script>
+  <script src="login.js"></script>
+  <script src="game.js"></script>
+  <script>
+/* pwa:inicio */
+    // Deixa o jogo instalável e funcionando sem internet (só funciona em http ou https, nunca em file://)
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () { /* sem service worker o jogo continua normal */ });
+      });
+    }
+/* pwa:fim */
+  </script>
+</body>
+</html>
