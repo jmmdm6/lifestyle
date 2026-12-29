@@ -91,12 +91,11 @@ function desenharCabelo(estilo, textura, cor) {
     return { atras: '', frente: `<path d="M24 44 Q26 21 50 20 Q74 21 76 44 Q66 30 50 30 Q34 30 24 44 Z" fill="${cor}" opacity=".5"/>` };
   }
   const fundo = { curto: 0, medio: 76, longo: 96 }[estilo]; // até onde o cabelo desce atrás da cabeça
-  const franjaLisa = `<path d="M23 47 Q21 16 50 15 Q79 16 77 47 Q71 31 50 31 Q29 31 23 47 Z" fill="${cor}"/>`;
-  const franjaPequena = `<path d="M25 42 Q50 22 75 42 Q50 31 25 42 Z" fill="${cor}"/>`;
+  const franjaLisa = `<path d="M19 46 Q13 6 50 6 Q87 6 81 46 Q73 24 50 22 Q27 24 19 46 Z" fill="${cor}"/>`;
 
   if (textura === 'crespo') {
-    const r = { curto: 31, medio: 36, longo: 41 }[estilo];
-    return { atras: `<circle cx="50" cy="${r > 38 ? 42 : 38}" r="${r}" fill="${cor}"/>`, frente: franjaPequena };
+    const [r, cy] = { curto: [35, 40], medio: [39, 43], longo: [43, 47] }[estilo]; // sem franja: a testa fica livre
+    return { atras: `<circle cx="50" cy="${cy}" r="${r}" fill="${cor}"/>`, frente: '' };
   }
   if (textura === 'cacheado') {
     // cachos em volta da cabeça (contorno + miolo) e uma franja de cachinhos na testa
@@ -132,7 +131,7 @@ function desenharCabelo(estilo, textura, cor) {
   if (!fundo) return { atras: '', frente: franjaLisa };
   const lado = fundo === 96 ? 82 : 80;
   const ponta = fundo === 96 ? 18 : 20;
-  return { atras: `<path d="M21 50 Q18 16 50 15 Q82 16 79 50 L${lado} ${fundo} Q50 ${fundo + 8} ${ponta} ${fundo} Z" fill="${cor}"/>`, frente: franjaLisa };
+  return { atras: `<path d="M17 50 Q11 6 50 6 Q89 6 83 50 L${lado + 2} ${fundo} Q50 ${fundo + 8} ${ponta - 2} ${fundo} Z" fill="${cor}"/>`, frente: franjaLisa };
 }
 
 function desenharSobrancelhas(tipo, cor, pele) {
