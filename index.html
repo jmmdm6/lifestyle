@@ -43,24 +43,45 @@
           <button id="login-aba-criar" type="button" class="chip" aria-pressed="false">Criar conta</button>
         </div>
 
-        <label for="login-usuario">Usuário</label>
-        <input id="login-usuario" type="text" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex.: joao_marcelo">
+        <label id="login-rotulo-usuario" for="login-usuario">Usuário ou e-mail</label>
+        <input id="login-usuario" type="text" maxlength="60" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex.: joao_marcelo">
+
+        <div id="login-email-bloco" hidden>
+          <label for="login-email">E-mail (vamos mandar um código para confirmar)</label>
+          <input id="login-email" type="email" maxlength="80" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="ex.: joao@gmail.com">
+        </div>
 
         <label for="login-senha">Senha</label>
-        <input id="login-senha" type="password" maxlength="64" autocomplete="current-password">
-
-        <div id="login-confirma-bloco" hidden>
-          <label for="login-senha2">Repita a senha</label>
-          <input id="login-senha2" type="password" maxlength="64" autocomplete="new-password">
-        </div>
+        <input id="login-senha" type="password" maxlength="64" autocomplete="current-password" placeholder="mínimo de 4 caracteres">
 
         <label class="login-mostrar"><input id="login-mostrar" type="checkbox"> Mostrar senha</label>
 
         <p id="login-erro" class="login-erro" role="alert" hidden></p>
 
         <button id="login-enviar" type="submit" class="botao-principal">Entrar</button>
+        <button id="login-esqueci" type="button" class="link">Esqueci minha senha</button>
         <button id="login-convidado" type="button" class="link">Jogar como convidado</button>
         <p class="info">As contas ficam salvas só neste navegador. Cada conta tem as suas próprias vidas e conquistas. Como convidado, você usa os saves de antes.</p>
+      </form>
+
+      <form id="form-codigo" novalidate hidden>
+        <p id="codigo-texto" class="info"></p>
+        <p id="codigo-demo" class="login-demo" hidden></p>
+
+        <label for="login-codigo">Código de 6 números</label>
+        <input id="login-codigo" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000">
+
+        <div id="login-senha-nova-bloco" hidden>
+          <label for="login-senha-nova">Senha nova</label>
+          <input id="login-senha-nova" type="password" maxlength="64" autocomplete="new-password" placeholder="mínimo de 4 caracteres">
+        </div>
+
+        <p id="codigo-aviso" class="login-aviso" hidden></p>
+        <p id="codigo-erro" class="login-erro" role="alert" hidden></p>
+
+        <button id="codigo-enviar" type="submit" class="botao-principal">Confirmar e criar a conta</button>
+        <button id="codigo-reenviar" type="button" class="link">Reenviar o código</button>
+        <button id="codigo-voltar" type="button" class="link">Voltar</button>
       </form>
     </section>
 
