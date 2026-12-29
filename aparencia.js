@@ -98,11 +98,28 @@ function desenharCabelo(estilo, textura, cor) {
     const r = { curto: 31, medio: 36, longo: 41 }[estilo];
     return { atras: `<circle cx="50" cy="${r > 38 ? 42 : 38}" r="${r}" fill="${cor}"/>`, frente: franjaPequena };
   }
-  if (textura === 'cacheado') {
-    const cachos = [[28, 38, 13], [72, 38, 13], [36, 24, 13], [64, 24, 13], [50, 20, 14]];
-    if (fundo >= 76) cachos.push([22, 54, 11], [78, 54, 11], [23, 66, 11], [77, 66, 11]);
-    if (fundo >= 96) cachos.push([22, 78, 11], [78, 78, 11], [24, 90, 11], [76, 90, 11]);
-    return { atras: `<g fill="${cor}">${cachos.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`, frente: franjaPequena };
+   if (textura === 'cacheado') {
+    // cachos em volta da cabeça (contorno + miolo) e uma franja de cachinhos na testa
+    const cachos = [];
+    const anel = (cx, cy, raio, de, ate, passo, r) => {
+      for (let a = de; a <= ate; a += passo) {
+        const rad = (a * Math.PI) / 180;
+        cachos.push([cx + raio * Math.cos(rad), cy + raio * Math.sin(rad), r]);
+      }
+    };
+    anel(50, 42, 27, 170, 370, 14, 9);
+    anel(50, 38, 17, 190, 350, 20, 10);
+    if (fundo >= 76) for (let y = 52, i = 0; y <= fundo - 6; y += 9, i++) cachos.push([22 + (i % 2) * 3, y, 9], [78 - (i % 2) * 3, y, 9]);
+    const testa = [];
+    for (let x = 30; x <= 70; x += 8) testa.push([x, 30 + (((x - 50) / 20) ** 2) * 6, 6]);
+    // um risquinho curvo em cada cacho dá a sensação de espiral
+    const cacho = ([x, y, r]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`;
+    const espiral = ([x, y, r]) => `<path d="M${(x - r * 0.45).toFixed(1)} ${(y + r * 0.1).toFixed(1)} Q${x.toFixed(1)} ${(y - r * 0.6).toFixed(1)} ${(x + r * 0.45).toFixed(1)} ${(y + r * 0.2).toFixed(1)}"/>`;
+    const risco = 'fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1.2" stroke-linecap="round"';
+    return {
+      atras: `<g fill="${cor}">${cachos.map(cacho).join('')}</g><g ${risco}>${cachos.map(espiral).join('')}</g>`,
+      frente: `<g fill="${cor}">${testa.map(cacho).join('')}</g><g ${risco}>${testa.map(espiral).join('')}</g>`,
+    };
   }
   if (textura === 'ondulado') {
     const frente = `<path d="M23 47 Q21 16 50 15 Q79 16 77 47 Q73 36 66 40 Q58 28 50 36 Q42 28 34 40 Q27 36 23 47 Z" fill="${cor}"/>`;
