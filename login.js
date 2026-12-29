@@ -15,7 +15,7 @@ const Conta = (() => {
   const CHAVE_CONTAS = 'lifestyle:contas';
   const CHAVE_SESSAO = 'lifestyle:sessao';
   const USUARIO_VALIDO = /^[a-z0-9_]{2,20}$/; // aplicado depois de passar para minúsculas
-  const SENHA_MINIMA = 4;
+  const SENHA_MINIMA = 3;
 
   let atual = null; // { id, nome } ou { convidado: true }
 
@@ -198,6 +198,10 @@ const Conta = (() => {
         }
       });
     }
+
+    // a senha já abre visível, para ficar fácil de digitar (desmarque "Mostrar senha" para esconder)
+    $('#login-mostrar').checked = true;
+    $('#login-senha').type = 'text';
 
     // já existe alguma conta? abre em "Entrar"; senão, em "Criar conta"
     trocarModo(Object.keys(contas()).length ? 'entrar' : 'criar');
