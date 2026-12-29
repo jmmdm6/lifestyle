@@ -20,7 +20,7 @@
 */
 const Conta = (() => {
   // Preencha com os dados da sua conta no EmailJS (passo a passo na mensagem do chat)
-  const EMAILJS = { servico: '', modelo: '', chave: '' };
+  const EMAILJS = { servico: 'service_lifestyle', modelo: '', chave: '' };
 
   const CHAVE_CONTAS = 'lifestyle:contas';
   const CHAVE_SESSAO = 'lifestyle:sessao';
