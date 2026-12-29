@@ -98,7 +98,7 @@ function desenharCabelo(estilo, textura, cor) {
     const r = { curto: 31, medio: 36, longo: 41 }[estilo];
     return { atras: `<circle cx="50" cy="${r > 38 ? 42 : 38}" r="${r}" fill="${cor}"/>`, frente: franjaPequena };
   }
-   if (textura === 'cacheado') {
+  if (textura === 'cacheado') {
     // cachos em volta da cabeça (contorno + miolo) e uma franja de cachinhos na testa
     const cachos = [];
     const anel = (cx, cy, raio, de, ate, passo, r) => {
@@ -118,7 +118,7 @@ function desenharCabelo(estilo, textura, cor) {
     const risco = 'fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1.2" stroke-linecap="round"';
     return {
       atras: `<g fill="${cor}">${cachos.map(cacho).join('')}</g><g ${risco}>${cachos.map(espiral).join('')}</g>`,
-      frente: `<g fill="${cor}">${testa.map(cacho).join('')}</g><g ${risco}>${testa.map(espiral).join('')}</g>`,
+      frente: `<path d="M24 42 Q22 11 50 11 Q78 11 76 42 Q50 27 24 42 Z" fill="${cor}"/><g fill="${cor}">${testa.map(cacho).join('')}</g><g ${risco}>${testa.map(espiral).join('')}</g>`,
     };
   }
   if (textura === 'ondulado') {
