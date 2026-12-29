@@ -922,3 +922,13 @@ html[data-tema="led"] .stat span, html[data-tema="led"] .stat b { color: var(--t
   border-radius: 10px;
   font-weight: 600;
 }
+.login-aviso { margin: 0.2rem 0 0; font-weight: 600; color: var(--dinheiro-cor); }
+.login-demo {
+  margin: 0.2rem 0 0.4rem;
+  padding: 0.6rem 0.8rem;
+  border: 2px dashed var(--borda);
+  border-radius: 10px;
+  background: var(--mostarda-claro);
+  font-weight: 600;
+}
+#login-codigo { font-size: 1.6rem; letter-spacing: 0.4em; text-align: center; font-variant-numeric: tabular-nums; }
